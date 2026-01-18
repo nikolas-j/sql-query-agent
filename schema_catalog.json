@@ -1,0 +1,121 @@
+{
+  "dialect": "mysql",
+  "tables": {
+    "orders": {
+      "description": "Customer orders with lifecycle tracking and financial data",
+      "columns": {
+        "id": {
+          "type": "INT",
+          "description": "Primary key, unique order identifier",
+          "examples": [1, 2, 3, 100]
+        },
+        "customer_id": {
+          "type": "INT",
+          "description": "Foreign key to customers table",
+          "examples": [1, 5, 10]
+        },
+        "status": {
+          "type": "VARCHAR",
+          "description": "Order lifecycle status: created, paid, completed, cancelled",
+          "examples": ["created", "paid", "completed", "cancelled"]
+        },
+        "created_at": {
+          "type": "DATETIME",
+          "description": "Timestamp when order was created",
+          "examples": ["2026-01-15 10:03:00", "2026-03-20 14:22:00"]
+        },
+        "completed_at": {
+          "type": "DATETIME",
+          "description": "Timestamp when order status became completed (NULL if not completed)",
+          "examples": ["2026-01-15 12:30:00", "2026-03-21 09:15:00", null]
+        },
+        "total_amount": {
+          "type": "DECIMAL",
+          "description": "Total order value in currency units",
+          "examples": [99.99, 250.50, 1500.00]
+        }
+      }
+    },
+    "customers": {
+      "description": "Customer accounts and profiles",
+      "columns": {
+        "id": {
+          "type": "INT",
+          "description": "Primary key, unique customer identifier",
+          "examples": [1, 2, 3]
+        },
+        "country": {
+          "type": "VARCHAR",
+          "description": "ISO 3166-1 alpha-2 country code",
+          "examples": ["FI", "SE", "DE", "US"]
+        },
+        "created_at": {
+          "type": "DATETIME",
+          "description": "Timestamp when customer account was created",
+          "examples": ["2025-12-01 08:00:00", "2026-01-10 11:30:00"]
+        }
+      }
+    },
+    "order_items": {
+      "description": "Line items within orders, one row per product",
+      "columns": {
+        "id": {
+          "type": "INT",
+          "description": "Primary key, unique line item identifier",
+          "examples": [1, 2, 3]
+        },
+        "order_id": {
+          "type": "INT",
+          "description": "Foreign key to orders table",
+          "examples": [1, 2, 3]
+        },
+        "product": {
+          "type": "VARCHAR",
+          "description": "Product name or SKU",
+          "examples": ["Widget A", "Premium Service", "Gadget Pro"]
+        },
+        "quantity": {
+          "type": "INT",
+          "description": "Number of units ordered",
+          "examples": [1, 2, 5, 10]
+        },
+        "unit_price": {
+          "type": "DECIMAL",
+          "description": "Price per unit at time of order",
+          "examples": [19.99, 99.00, 149.50]
+        }
+      }
+    }
+  },
+  "relationships": [
+    {
+      "from_table": "orders",
+      "from_column": "customer_id",
+      "to_table": "customers",
+      "to_column": "id"
+    },
+    {
+      "from_table": "order_items",
+      "from_column": "order_id",
+      "to_table": "orders",
+      "to_column": "id"
+    }
+  ],
+  "business_definitions": {
+    "completed_orders": {
+      "description": "Orders counted as completed when orders.status='completed' AND orders.completed_at IS NOT NULL. The completed_at timestamp is used for time-based filtering.",
+      "table": "orders",
+      "filters": [
+        {"column": "status", "op": "=", "value": "completed"},
+        {"column": "completed_at", "op": "IS NOT", "value": null}
+      ],
+      "date_column": "completed_at"
+    },
+    "total_revenue": {
+      "description": "Sum of orders.total_amount for completed orders only",
+      "table": "orders",
+      "metric": "SUM(orders.total_amount)",
+      "requires_completed": true
+    }
+  }
+}
