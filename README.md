@@ -92,7 +92,7 @@ Execute queries from the command line:
 uv run python cli.py "SELECT * FROM customers LIMIT 5"
 
 # Output as JSON
-uv run python cli.py --json "SELECT COUNT(*) FROM orders"
+uv run python cli.py --json "SELECT COUNT(*) FROM orders LIMIT 5"
 
 # Read query from file
 uv run python cli.py --file query.sql
